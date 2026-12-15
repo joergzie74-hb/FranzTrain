@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -14,58 +15,80 @@ h1{font-size:25px}
 button{border:0;border-radius:9px;padding:12px 15px;margin:5px 3px;background:#2459a6;color:white;font-size:16px}
 button.secondary{background:#626d7c}
 button:disabled{opacity:.5}
-.status{background:#eef3fa;padding:12px;border-radius:8px;margin-top:12px}
-textarea,input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:16px;margin:7px 0}
-.small{font-size:14px;color:#666}
+.status{background:#eef3fa;padding:12px;border-radius:8px;margin-top:12px;line-height:1.5}
+textarea,input[type=text]{box-sizing:border-box;width:100%;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:16px;margin:7px 0}
+textarea{min-height:110px}
+input[type=file]{display:block;margin:10px 0;max-width:100%}
+.small{font-size:14px;color:#666;line-height:1.5}
+h2{font-size:20px}
 </style>
 </head>
 <body>
 <main>
 <h1>🇫🇷 Französisch-Sprechtrainer</h1>
-<p>Höre den Satz an und sprich ihn anschließend selbst nach.</p>
+<p>Importiere einen Text und übe ihn Satz für Satz.</p>
 
 <div class="card">
-  <div id="counter"></div>
-  <div class="fr" id="french"></div>
-  <div class="de" id="german"></div>
-  <button onclick="frSpeakNow()">🔊 Anhören</button>
-  <button class="secondary" onclick="frSpeakSlow()">🐢 Langsam</button>
-  <button class="secondary" onclick="frRepeatNow()">🔁 3-mal hören</button>
-  <button class="secondary" onclick="frToggleGerman()">Deutsch ein/aus</button>
-  <div>
-    <button class="secondary" onclick="frPrevious()">← Zurück</button>
-    <button onclick="frNext()">Weiter →</button>
-  </div>
-  <div class="status" id="status">Bereit. Tippe auf „Anhören“.</div>
+<h2>📥 Eigenen Text importieren</h2>
+<p class="small">Füge den französischen Text und – wenn vorhanden – die deutsche Übersetzung ein. Du kannst auch TXT-Dateien hochladen.</p>
+
+<label><b>Französischer Text</b></label>
+<textarea id="importFrench" placeholder="Hier den kompletten französischen Text einfügen ..."></textarea>
+<input type="file" accept=".txt,text/plain" onchange="frLoadFile(event,'importFrench')">
+
+<label><b>Deutsche Übersetzung (optional)</b></label>
+<textarea id="importGerman" placeholder="Hier die deutsche Übersetzung einfügen ..."></textarea>
+<input type="file" accept=".txt,text/plain" onchange="frLoadFile(event,'importGerman')">
+
+<button onclick="frImportText()">Text übernehmen und starten</button>
+<button class="secondary" onclick="frRestoreOriginal()">Ursprünglichen Übungstext laden</button>
+<div class="status" id="importStatus">Noch kein neuer Text importiert.</div>
 </div>
 
 <div class="card">
-  <h2>🎤 Jetzt selbst sprechen</h2>
-  <p class="small">Tippe auf „Aufnahme starten“ und sprich den französischen Satz nach. Die Spracherkennung hängt von deinem Browser ab.</p>
-  <button onclick="frStartMic()">🎤 Aufnahme starten</button>
-  <button class="secondary" onclick="frStopMic()">Stopp</button>
-  <div class="status" id="heard">Dein gesprochener Text erscheint hier.</div>
+<h2>🎧 Satztraining</h2>
+<div id="counter"></div>
+<div class="fr" id="french"></div>
+<div class="de" id="german"></div>
+
+<button onclick="frSpeakNow()">🔊 Anhören</button>
+<button class="secondary" onclick="frSpeakSlow()">🐢 Langsam</button>
+<button class="secondary" onclick="frRepeatNow()">🔁 3-mal hören</button>
+<button class="secondary" onclick="frToggleGerman()">Deutsch ein/aus</button>
+<div>
+<button class="secondary" onclick="frPrevious()">← Zurück</button>
+<button onclick="frNext()">Weiter →</button>
+</div>
+<div class="status" id="status">Bereit. Tippe auf „Anhören“.</div>
 </div>
 
 <div class="card">
-  <h2>✍️ Eigene Sätze hinzufügen</h2>
-  <textarea id="newFrench" rows="2" placeholder="Französischer Satz"></textarea>
-  <textarea id="newGerman" rows="2" placeholder="Deutsche Übersetzung"></textarea>
-  <button onclick="frAddSentence()">Satz hinzufügen</button>
+<h2>🎤 Selbst sprechen</h2>
+<p class="small">Sprich den französischen Satz nach. Die Spracherkennung hängt von deinem Browser ab.</p>
+<button onclick="frStartMic()">🎤 Aufnahme starten</button>
+<button class="secondary" onclick="frStopMic()">Stopp</button>
+<div class="status" id="heard">Dein gesprochener Text erscheint hier.</div>
 </div>
 
 <div class="card">
-  <h2>📚 Vokabeln</h2>
-  <div id="vocab"></div>
-  <input id="newWord" placeholder="Französisches Wort – deutsche Bedeutung">
-  <button onclick="frAddWord()">Vokabel hinzufügen</button>
+<h2>✍️ Einzelnen Satz hinzufügen</h2>
+<textarea id="newFrench" placeholder="Französischer Satz"></textarea>
+<textarea id="newGerman" placeholder="Deutsche Übersetzung"></textarea>
+<button onclick="frAddSentence()">Satz hinzufügen</button>
+</div>
+
+<div class="card">
+<h2>📚 Vokabeln</h2>
+<div id="vocab"></div>
+<input type="text" id="newWord" placeholder="Französisches Wort – deutsche Bedeutung">
+<button onclick="frAddWord()">Vokabel hinzufügen</button>
 </div>
 </main>
 
 <script>
 const originalSentences = [
 ["Ce week-end, j'ai fait beaucoup de choses.","Dieses Wochenende habe ich viele Dinge gemacht."],
-"Samedi matin, je me suis levé à huit heures.".split("|").length ? ["Samedi matin, je me suis levé à huit heures.","Samstagmorgen bin ich um acht Uhr aufgestanden."] : [],
+["Samedi matin, je me suis levé à huit heures.","Samstagmorgen bin ich um acht Uhr aufgestanden."],
 ["Ensuite, j'ai pris mon petit-déjeuner.","Danach habe ich gefrühstückt."],
 ["Après, je suis allé au parc avec mes amis.","Danach bin ich mit meinen Freunden in den Park gegangen."],
 ["Nous avons joué au football.","Wir haben Fußball gespielt."],
@@ -88,10 +111,9 @@ const originalSentences = [
 ["C'était un très bon week-end !","Es war ein sehr schönes Wochenende!"]
 ];
 
-let sentences = [...originalSentences];
+let sentences = originalSentences.map(s=>[...s]);
 let index = 0;
 let showGerman = true;
-let repeatTimer = null;
 let recognition = null;
 
 function frRender(){
@@ -99,10 +121,10 @@ function frRender(){
     "Satz " + (index+1) + " von " + sentences.length;
   document.getElementById("french").textContent = sentences[index][0];
   document.getElementById("german").textContent =
-    showGerman ? sentences[index][1] : "";
+    showGerman ? (sentences[index][1] || "Keine deutsche Übersetzung vorhanden.") : "";
 }
 function frSetStatus(text){
-  document.getElementById("status").textContent = text;
+  document.getElementById("status").textContent=text;
 }
 function frSpeak(rate=0.85){
   if(!("speechSynthesis" in window)){
@@ -110,34 +132,108 @@ function frSpeak(rate=0.85){
     return;
   }
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(sentences[index][0]);
-  utterance.lang = "fr-FR";
-  utterance.rate = rate;
-  utterance.onstart = () => frSetStatus("Audio wird abgespielt …");
-  utterance.onend = () => frSetStatus("Fertig! Jetzt kannst du den Satz nachsprechen.");
-  utterance.onerror = () => frSetStatus("Audiofehler. Bitte noch einmal versuchen.");
-  window.speechSynthesis.speak(utterance);
+  const u=new SpeechSynthesisUtterance(sentences[index][0]);
+  u.lang="fr-FR";
+  u.rate=rate;
+  u.onstart=()=>frSetStatus("Audio wird abgespielt …");
+  u.onend=()=>frSetStatus("Fertig! Jetzt kannst du den Satz nachsprechen.");
+  u.onerror=()=>frSetStatus("Audiofehler. Bitte noch einmal versuchen.");
+  window.speechSynthesis.speak(u);
 }
 function frSpeakNow(){frSpeak(0.85);}
 function frSpeakSlow(){frSpeak(0.65);}
 function frRepeatNow(){
   window.speechSynthesis.cancel();
-  let count = 0;
+  let count=0;
   function play(){
-    if(count >= 3) return;
+    if(count>=3)return;
     count++;
-    const u = new SpeechSynthesisUtterance(sentences[index][0]);
-    u.lang = "fr-FR";
-    u.rate = 0.8;
-    u.onend = () => setTimeout(play,500);
+    const u=new SpeechSynthesisUtterance(sentences[index][0]);
+    u.lang="fr-FR";
+    u.rate=0.8;
+    u.onend=()=>setTimeout(play,500);
     window.speechSynthesis.speak(u);
   }
   play();
 }
 function frStopNow(){window.speechSynthesis.cancel();}
-function frPrevious(){if(index>0){index--;frRender();frStopNow();}}
-function frNext(){if(index<sentences.length-1){index++;frRender();frStopNow();}}
-function frToggleGerman(){showGerman=!showGerman;frRender();}
+function frPrevious(){
+  if(index>0){index--;frStopNow();frRender();}
+}
+function frNext(){
+  if(index<sentences.length-1){index++;frStopNow();frRender();}
+}
+function frToggleGerman(){
+  showGerman=!showGerman;
+  frRender();
+}
+
+// Textdatei laden
+function frLoadFile(event,targetId){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    document.getElementById(targetId).value=reader.result;
+  };
+  reader.readAsText(file,"UTF-8");
+}
+
+// Text in einzelne Sätze zerlegen
+function frSplitSentences(text){
+  return text.replace(/\r/g," ")
+    .replace(/\n+/g," ")
+    .match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+    ?.map(s=>s.trim())
+    .filter(s=>s.length>0) || [];
+}
+
+// Französischen und deutschen Text übernehmen
+function frImportText(){
+  const french=document.getElementById("importFrench").value.trim();
+  const german=document.getElementById("importGerman").value.trim();
+
+  if(!french){
+    document.getElementById("importStatus").textContent=
+      "Bitte zuerst einen französischen Text einfügen oder hochladen.";
+    return;
+  }
+
+  const fr=frSplitSentences(french);
+  const de=german ? frSplitSentences(german) : [];
+
+  sentences=fr.map((sentence,i)=>[
+    sentence,
+    de[i] || ""
+  ]);
+
+  index=0;
+  frStopNow();
+  frRender();
+
+  let message=fr.length+" französische Sätze importiert.";
+  if(german){
+    message+=" "+de.length+" deutsche Sätze erkannt.";
+    if(de.length!==fr.length){
+      message+=" Achtung: Die Anzahl der deutschen und französischen Sätze stimmt nicht überein. Bitte Zuordnung prüfen.";
+    }
+  }else{
+    message+=" Keine deutsche Übersetzung importiert.";
+  }
+
+  document.getElementById("importStatus").textContent=message;
+  document.getElementById("status").textContent="Neuer Text geladen. Viel Erfolg beim Üben!";
+}
+
+// Ursprünglichen Übungstext laden
+function frRestoreOriginal(){
+  sentences=originalSentences.map(s=>[...s]);
+  index=0;
+  frStopNow();
+  frRender();
+  document.getElementById("importStatus").textContent="Ursprünglicher Übungstext wurde geladen.";
+}
+
 function frAddSentence(){
   const f=document.getElementById("newFrench").value.trim();
   const g=document.getElementById("newGerman").value.trim();
@@ -148,6 +244,7 @@ function frAddSentence(){
   document.getElementById("newFrench").value="";
   document.getElementById("newGerman").value="";
 }
+
 function frAddWord(){
   const input=document.getElementById("newWord");
   if(!input.value.trim())return;
@@ -156,6 +253,7 @@ function frAddWord(){
   document.getElementById("vocab").appendChild(item);
   input.value="";
 }
+
 function frStartMic(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){
@@ -168,7 +266,9 @@ function frStartMic(){
   recognition.interimResults=true;
   recognition.onresult=(event)=>{
     let text="";
-    for(let i=0;i<event.results.length;i++)text+=event.results[i][0].transcript;
+    for(let i=0;i<event.results.length;i++){
+      text+=event.results[i][0].transcript;
+    }
     document.getElementById("heard").textContent="Erkannt: "+text;
   };
   recognition.onerror=(event)=>{
@@ -177,7 +277,10 @@ function frStartMic(){
   recognition.start();
   document.getElementById("heard").textContent="Ich höre zu …";
 }
-function frStopMic(){if(recognition)recognition.stop();}
+function frStopMic(){
+  if(recognition)recognition.stop();
+}
+
 frRender();
 </script>
 </body>
