@@ -4,79 +4,115 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FranzTrain – Französisch lernen</title>
+<title>FranzTrain</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f1f4f9;color:#202b3c;margin:0;padding:16px}
+body{font-family:Arial,sans-serif;background:#f1f4f9;color:#202b3c;margin:0;padding:14px}
 .container{max-width:850px;margin:auto}
 h1{text-align:center;color:#244a78}
-.card{background:white;border-radius:14px;padding:20px;margin:15px 0;box-shadow:0 2px 9px #0001}
-button,.upload{border:0;border-radius:9px;padding:12px 17px;margin:4px;background:#285b91;color:white;font-size:15px;cursor:pointer}
-button.secondary{background:#65758a}
-button.active{background:#15375d}
-textarea{width:100%;min-height:180px;padding:12px;border:1px solid #ccd3df;border-radius:8px;font-size:16px;line-height:1.6}
-.text{font-size:18px;line-height:1.8;white-space:pre-wrap}
-h2{color:#285b91}
+.card{background:white;border-radius:14px;padding:19px;margin:14px 0;box-shadow:0 2px 9px #0001}
+button,.upload{border:0;border-radius:9px;padding:12px 16px;margin:4px;background:#285b91;color:white;font-size:15px;cursor:pointer}
+button:disabled{opacity:.4}
+.secondary{background:#65758a}
+.green{background:#18844c}
+.red{background:#bd3434}
 .controls{display:flex;flex-wrap:wrap;gap:5px}
-select,input{padding:10px;border:1px solid #ccd3df;border-radius:8px}
-.small{color:#687589;font-size:13px}
+.controls button{flex:1}
+select,input{padding:11px;border:1px solid #ccd3df;border-radius:8px;font-size:15px}
+textarea{width:100%;min-height:130px;padding:12px;border:1px solid #ccd3df;border-radius:8px;font-size:16px}
+.text{font-size:18px;line-height:1.8;white-space:pre-wrap}
+.sentence{font-size:23px;line-height:1.6;font-weight:bold;color:#244a78;padding:15px 0}
+.progress{height:9px;background:#e4e9f0;border-radius:10px;overflow:hidden}
+.bar{height:100%;background:#269b64;width:0%;transition:.2s}
+.word{display:inline-block;margin:3px;padding:5px 7px;border-radius:5px}
+.correct{background:#d9f4e3;color:#126a3b}
+.wrong{background:#ffe0e0;color:#a21c1c}
+.missing{background:#fff0c9;color:#805900}
+.muted{color:#718096;font-size:13px}
+.result{font-size:18px;font-weight:bold;margin:12px 0}
 </style>
 </head>
 <body>
 <div class="container">
+
 <h1>🇫🇷 FranzTrain</h1>
 
 <div class="card">
 <h2>Meine Texte</h2>
-<select id="textSelect" style="width:100%;font-size:16px">
+<select id="textSelect" style="width:100%">
 <option value="weekend">Mon week-end – Beispieltext</option>
 </select>
-<p class="small">Der Wochenendbericht ist fest eingebaut.</p>
 </div>
 
 <div class="card">
 <h2>Sprache</h2>
 <div class="controls">
-<button id="frBtn" class="active" onclick="showLanguage('fr')">🇫🇷 Französisch</button>
+<button id="frBtn" onclick="showLanguage('fr')">🇫🇷 Französisch</button>
 <button id="deBtn" class="secondary" onclick="showLanguage('de')">🇩🇪 Deutsch</button>
 </div>
 <div id="displayText" class="text"></div>
 </div>
 
 <div class="card">
-<h2>Vorlesen</h2>
-<div class="controls">
-<button onclick="speak()">▶ Vorlesen</button>
-<button onclick="speakSlow()">🐢 Langsam</button>
-<button onclick="stopSpeech()" class="secondary">■ Stop</button>
+<h2>🎙 Satz-für-Satz-Trainer</h2>
+<p class="muted">Höre den Satz an und sprich ihn anschließend selbst nach.</p>
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong id="sentenceNumber">Satz 1</strong>
+<strong id="sentenceCount"></strong>
 </div>
-<p class="small">Die Aussprache erfolgt über die Sprachfunktion deines Gerätes.</p>
+<div class="progress"><div id="progressBar" class="bar"></div></div>
+
+<div id="currentSentence" class="sentence"></div>
+
+<button class="secondary" onclick="toggleTranslation()">🇩🇪 Übersetzung anzeigen</button>
+<div id="translation" style="display:none;padding:10px;background:#f1f4f9;border-radius:8px;margin:8px 0"></div>
+
+<div class="controls">
+<button onclick="readSentence(0.9)">🔊 Anhören</button>
+<button class="secondary" onclick="readSentence(0.65)">🐢 Langsam</button>
+</div>
+
+<div style="margin-top:12px">
+<button class="green" id="micButton" style="width:100%;font-size:18px" onclick="startRecording()">🎙 Jetzt sprechen</button>
+<button class="red" id="stopButton" style="width:100%;display:none" onclick="stopRecording()">Aufnahme beenden</button>
+</div>
+
+<div id="status" class="muted" style="margin:12px 0">Bereit zum Üben.</div>
+<div id="resultArea"></div>
+<div id="score" class="result"></div>
+
+<div class="controls">
+<button class="secondary" onclick="previousSentence()">← Zurück</button>
+<button class="secondary" onclick="repeatSentence()">↻ Wiederholen</button>
+<button onclick="nextSentence()">Weiter →</button>
+</div>
 </div>
 
 <div class="card">
 <h2>Weitere Texte importieren</h2>
-<p>Du kannst eigene französische oder deutsche Texte hochladen.</p>
+<p>Eine ganze Datei hochladen oder einen Text einfügen.</p>
 <input type="file" id="fileInput" accept=".txt,.md,.csv,text/plain">
 <br><br>
-<label for="importLanguage">Sprache des importierten Textes:</label>
+<label>Sprache des Textes:</label><br>
 <select id="importLanguage">
 <option value="fr">Französisch</option>
 <option value="de">Deutsch</option>
 </select>
 <br><br>
-<textarea id="importText" placeholder="Oder hier einen ganzen Text einfügen ..."></textarea>
+<textarea id="importText" placeholder="Hier einen ganzen Text einfügen ..."></textarea>
 <br>
 <button onclick="addText()">Text hinzufügen</button>
-<p class="small">Importierte Texte bleiben während der Sitzung verfügbar.</p>
+<p class="muted">Importierte Texte werden in dieser Sitzung gespeichert.</p>
 </div>
 
 </div>
 
 <script>
 const texts = {
-weekend: {
-name: "Mon week-end – Beispieltext",
-fr: `Vendredi
+weekend:{
+name:"Mon week-end",
+fr:`Vendredi
 
 Vendredi, après l'école, je suis rentré chez moi. D'abord, j'ai joué deux heures aux jeux vidéo. Je me suis senti fatigué. Ensuite, je me suis reposé. J'ai passé une soirée tranquille à la maison. J'ai été content et je suis bien détendu.
 
@@ -92,7 +128,7 @@ Conclusion
 
 Pour conclure, j'ai passé un excellent week-end parce que j'ai fait beaucoup de choses amusantes. J'ai joué au football, j'ai gagné un match et j'ai écouté de la musique. En plus, j'ai pu me reposer. J'ai adoré mon week-end !`,
 
-de: `Freitag
+de:`Freitag
 
 Am Freitag bin ich nach der Schule nach Hause gegangen. Zuerst habe ich zwei Stunden Videospiele gespielt. Ich habe mich müde gefühlt. Danach habe ich mich ausgeruht. Ich habe einen ruhigen Abend zu Hause verbracht. Ich war zufrieden und habe mich gut entspannt.
 
@@ -110,87 +146,299 @@ Zusammenfassend hatte ich ein tolles Wochenende, weil ich viele schöne Dinge ge
 }
 };
 
-let currentId = "weekend";
-let language = "fr";
+let currentId="weekend";
+let language="fr";
+let sentences=[];
+let translations=[];
+let index=0;
+let recognition=null;
+let recording=false;
+let lastTranscript="";
 
-const select = document.getElementById("textSelect");
+const $=id=>document.getElementById(id);
+const select=$("textSelect");
 
-function showLanguage(lang) {
- language = lang;
- document.getElementById("frBtn").className = lang === "fr" ? "active" : "secondary";
- document.getElementById("deBtn").className = lang === "de" ? "active" : "secondary";
- render();
+function splitSentences(text){
+ return text.split(/(?<=[.!?])\s+/)
+ .map(s=>s.trim())
+ .filter(s=>s && !/^(Vendredi|Samedi|Dimanche|Conclusion|Freitag|Samstag|Sonntag|Fazit)$/i.test(s));
 }
 
-function render() {
- document.getElementById("displayText").textContent =
- texts[currentId][language] || "Für diesen Text ist noch keine Übersetzung vorhanden.";
+function loadSentences(){
+ sentences=splitSentences(texts[currentId].fr || "");
+ translations=splitSentences(texts[currentId].de || "");
+ index=0;
+ renderTrainer();
 }
 
-select.addEventListener("change", () => {
- currentId = select.value;
- render();
-});
+function showLanguage(lang){
+ language=lang;
+ $("frBtn").className=lang==="fr"?"":"secondary";
+ $("deBtn").className=lang==="de"?"":"secondary";
+ $("displayText").textContent=texts[currentId][lang] || "Keine Übersetzung vorhanden.";
+}
 
-function speak(rate = 0.9) {
- if (!("speechSynthesis" in window)) {
-   alert("Die Sprachausgabe wird von diesem Gerät nicht unterstützt.");
-   return;
+function renderText(){
+ showLanguage(language);
+}
+
+function renderTrainer(){
+ if(!sentences.length){
+ $("currentSentence").textContent="Für diesen Text ist kein französischer Text vorhanden.";
+ $("sentenceNumber").textContent="Kein Sprechtraining";
+ $("sentenceCount").textContent="";
+ $("translation").textContent="";
+ $("resultArea").textContent="";
+ $("score").textContent="";
+ return;
+ }
+
+ $("sentenceNumber").textContent="Satz "+(index+1);
+ $("sentenceCount").textContent="von "+sentences.length;
+ $("currentSentence").textContent=sentences[index];
+ $("progressBar").style.width=((index+1)/sentences.length*100)+"%";
+ $("translation").textContent=translations[index] || "Keine Übersetzung vorhanden.";
+ $("translation").style.display="none";
+ $("resultArea").innerHTML="";
+ $("score").textContent="";
+ $("status").textContent="Bereit zum Üben.";
+ $("micButton").disabled=false;
+}
+
+function toggleTranslation(){
+ $("translation").style.display=
+ $("translation").style.display==="none"?"block":"none";
+}
+
+function readSentence(rate){
+ if(!("speechSynthesis" in window)){
+ alert("Sprachausgabe wird nicht unterstützt.");
+ return;
  }
  speechSynthesis.cancel();
- const utterance = new SpeechSynthesisUtterance(
-   texts[currentId][language] || ""
- );
- utterance.lang = language === "fr" ? "fr-FR" : "de-DE";
- utterance.rate = rate;
- utterance.pitch = 1;
- speechSynthesis.speak(utterance);
+ const u=new SpeechSynthesisUtterance(sentences[index]);
+ u.lang="fr-FR";
+ u.rate=rate;
+ speechSynthesis.speak(u);
 }
 
-function speakSlow() {
- speak(0.65);
+function normalize(word){
+ return word.toLocaleLowerCase("fr-FR")
+ .normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"")
+ .replace(/[’']/g,"'")
+ .replace(/[^a-z0-9'-]/g,"");
 }
 
-function stopSpeech() {
- if ("speechSynthesis" in window) speechSynthesis.cancel();
-}
+// Vergleich mit Wortreihenfolge und Erkennung fehlender Wörter
+function compareWords(reference, spoken){
+ const a=reference.split(/\s+/).map(normalize).filter(Boolean);
+ const b=spoken.split(/\s+/).map(normalize).filter(Boolean);
+ const m=a.length,n=b.length;
+ const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
 
-document.getElementById("fileInput").addEventListener("change", async e => {
- const file = e.target.files[0];
- if (!file) return;
- document.getElementById("importText").value = await file.text();
-});
-
-function addText() {
- const content = document.getElementById("importText").value.trim();
- if (!content) {
-   alert("Bitte zuerst einen Text einfügen oder hochladen.");
-   return;
+ for(let i=1;i<=m;i++){
+  for(let j=1;j<=n;j++){
+   dp[i][j]=a[i-1]===b[j-1]
+    ?dp[i-1][j-1]+1
+    :Math.max(dp[i-1][j],dp[i][j-1]);
+  }
  }
 
- const lang = document.getElementById("importLanguage").value;
- const id = "text_" + Date.now();
- const name = "Eigener Text " + (select.options.length);
+ let i=m,j=n;
+ const matched=[];
+ const missing=[];
+ const extra=[];
 
- texts[id] = {
-   name: name,
-   fr: lang === "fr" ? content : "",
-   de: lang === "de" ? content : ""
+ while(i>0 || j>0){
+  if(i>0 && j>0 && a[i-1]===b[j-1]){
+   matched.push(i-1);i--;j--;
+  }else if(j>0 && (i===0 || dp[i][j-1]>=dp[i-1][j])){
+   extra.push(j-1);j--;
+  }else{
+   missing.push(i-1);i--;
+  }
+ }
+ matched.reverse();
+ missing.reverse();
+ extra.reverse();
+
+ const refWords=reference.split(/\s+/);
+ const spokenWords=spoken.split(/\s+/);
+ const matchedSet=new Set(matched);
+ const missingSet=new Set(missing);
+ const extraSet=new Set(extra);
+
+ let html="";
+ refWords.forEach((word,k)=>{
+  const cls=matchedSet.has(k)?"correct":missingSet.has(k)?"missing":"wrong";
+  html+=`<span class="word ${cls}">${escapeHTML(word)}</span>`;
+ });
+
+ let extras="";
+ if(extra.length){
+  extras="<p><strong>Zusätzlich erkannt:</strong> "+
+   extra.map(k=>escapeHTML(spokenWords[k])).join(", ")+"</p>";
+ }
+
+ const percent=m?Math.round(matched.length/m*100):0;
+ return {html,extras,percent,matched:matched.length,total:m};
+}
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function displayResult(spoken){
+ const result=compareWords(sentences[index],spoken);
+ $("resultArea").innerHTML=
+  "<p><strong>Dein erkannter Text:</strong></p><p>"+escapeHTML(spoken)+"</p>"+
+  "<p><strong>Vergleich mit dem Original:</strong></p><div>"+result.html+"</div>"+
+  result.extras+
+  "<p class='muted'>Grün = erkannt · Gelb = nicht erkannt · Rot = Abweichung</p>";
+
+ $("score").textContent="Trefferquote: "+result.percent+" %";
+ $("status").textContent="Auswertung abgeschlossen.";
+ lastTranscript=spoken;
+}
+
+function startRecording(){
+ const SpeechRecognition=window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  alert("Die Spracherkennung ist in diesem Browser nicht verfügbar. Bitte Chrome verwenden.");
+  return;
+ }
+
+ if(language==="de"){
+  alert("Bitte für das Sprechtraining Französisch auswählen.");
+  return;
+ }
+
+ if(recording) return;
+ speechSynthesis.cancel();
+
+ recognition=new SpeechRecognition();
+ recognition.lang="fr-FR";
+ recognition.continuous=false;
+ recognition.interimResults=true;
+ recognition.maxAlternatives=1;
+
+ lastTranscript="";
+ recording=true;
+ $("micButton").disabled=true;
+ $("stopButton").style.display="block";
+ $("status").textContent="🎙 Ich höre zu ...";
+
+ recognition.onresult=e=>{
+  let finalText="";
+  let interim="";
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   if(e.results[i].isFinal) finalText+=e.results[i][0].transcript;
+   else interim+=e.results[i][0].transcript;
+  }
+  if(finalText) lastTranscript+=finalText+" ";
+  $("status").textContent="Erkannt: "+(lastTranscript+interim);
  };
 
- const option = document.createElement("option");
- option.value = id;
- option.textContent = name;
+ recognition.onerror=e=>{
+  recording=false;
+  $("micButton").disabled=false;
+  $("stopButton").style.display="none";
+  $("status").textContent="Spracherkennungsfehler: "+e.error;
+ };
+
+ recognition.onend=()=>{
+  recording=false;
+  $("micButton").disabled=false;
+  $("stopButton").style.display="none";
+  if(lastTranscript.trim()) displayResult(lastTranscript.trim());
+  else $("status").textContent="Kein Text erkannt. Bitte erneut versuchen.";
+ };
+
+ try{recognition.start();}
+ catch(e){
+  recording=false;
+  $("micButton").disabled=false;
+  $("stopButton").style.display="none";
+  $("status").textContent="Mikrofon konnte nicht gestartet werden.";
+ }
+}
+
+function stopRecording(){
+ if(recognition && recording){
+  recognition.stop();
+ }
+}
+
+function repeatSentence(){
+ if(recording) stopRecording();
+ renderTrainer();
+}
+
+function nextSentence(){
+ if(index<sentences.length-1){
+  index++;
+  renderTrainer();
+ }else{
+  $("status").textContent="🎉 Du hast alle Sätze geschafft!";
+  $("score").textContent="Training beendet!";
+ }
+}
+
+function previousSentence(){
+ if(index>0){
+  index--;
+  renderTrainer();
+ }
+}
+
+select.addEventListener("change",()=>{
+ currentId=select.value;
+ renderText();
+ loadSentences();
+});
+
+$("fileInput").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(file) $("importText").value=await file.text();
+});
+
+function addText(){
+ const content=$("importText").value.trim();
+ if(!content){
+  alert("Bitte zuerst einen Text einfügen.");
+  return;
+ }
+ const lang=$("importLanguage").value;
+ const id="text_"+Date.now();
+ const name="Eigener Text "+(select.options.length);
+
+ texts[id]={
+  name,
+  fr:lang==="fr"?content:"",
+  de:lang==="de"?content:""
+ };
+
+ const option=document.createElement("option");
+ option.value=id;
+ option.textContent=name;
  select.appendChild(option);
- select.value = id;
- currentId = id;
- showLanguage(lang);
- document.getElementById("importText").value = "";
- document.getElementById("fileInput").value = "";
+ select.value=id;
+ currentId=id;
+ $("importText").value="";
+ $("fileInput").value="";
+ language=lang;
+ renderText();
+ loadSentences();
  alert("Text wurde hinzugefügt!");
 }
 
-render();
+loadSentences();
+renderText();
 </script>
 </body>
 </html>
